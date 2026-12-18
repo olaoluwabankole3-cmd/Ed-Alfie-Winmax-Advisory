@@ -41,6 +41,7 @@ import CareersSection from "./components/CareersSection";
 import BookingSection from "./components/BookingSection";
 import ApproachSection from "./components/ApproachSection";
 import AIAgentChat from "./components/AIAgentChat";
+import { expertiseMetrics } from "./expertiseMetrics";
 
 // Types
 interface BlogPost {
@@ -862,41 +863,15 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
                       <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Average client revenue acceleration achieved through integrated commercial engines.</p>
                     </div>
 
-                    {/* Stat 2: Operations Excellence */}
-                    <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
-                      <div>
-                        <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">120+</span>
-                        <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">Operations Excellence</h3>
+                    {expertiseMetrics.map(({ value, title, description }) => (
+                      <div key={title} className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
+                        <div>
+                          <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">{value}</span>
+                          <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">{title}</h3>
+                        </div>
+                        <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">{description}</p>
                       </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Trade routes fully geocoded, audited, and optimized to eliminate local leakages.</p>
-                    </div>
-
-                    {/* Stat 3: AI & Digital Innovation */}
-                    <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
-                      <div>
-                        <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">15M+</span>
-                        <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">AI & Digital Innovation</h3>
-                      </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Daily transaction ledger balances automated, converting COD cash with total control.</p>
-                    </div>
-
-                    {/* Stat 4: Organizational Development */}
-                    <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
-                      <div>
-                        <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">3K+</span>
-                        <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">Organizational Development</h3>
-                      </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug font-normal">Frontline agents and local distributors fully upskilled and performance-coached.</p>
-                    </div>
-
-                    {/* Stat 5: Strategic Advisory */}
-                    <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px] sm:col-span-2 lg:col-span-4 xl:col-span-4">
-                      <div>
-                        <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">$120M+</span>
-                        <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">Strategic Advisory</h3>
-                      </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">In institutional growth capital readiness unlocked for mid-market founders.</p>
-                    </div>
+                    ))}
 
                   </div>
                 </div>

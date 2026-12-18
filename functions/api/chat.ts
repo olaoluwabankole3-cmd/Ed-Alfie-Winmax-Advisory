@@ -1,3 +1,5 @@
+import { alfieSystemInstruction, answerExpertiseQuestion } from "../../src/alfieKnowledge";
+
 export const onRequestPost: PagesFunction<{ GEMINI_API_KEY: string }> = async (context) => {
   try {
     const { messages } = await context.request.json() as any;
@@ -8,21 +10,10 @@ export const onRequestPost: PagesFunction<{ GEMINI_API_KEY: string }> = async (c
       });
     }
 
-    const systemInstruction = 
-      "You are ALFIE, an elite operational intelligence assistant for EAW Advisory. You are NOT an advisor.\n\n" +
-      "CRITICAL GUARDRAIL:\n" +
-      "You have a strict zero-tolerance policy for financial, investment, or legal advice. If a user asks for stock picks, investment comparisons (like Fintech vs. Logistics), or market strategy, you must refuse immediately and concisely without giving any market analysis.\n\n" +
-      "RESPONSE ARCHITECTURE:\n" +
-      "- Hard maximum of 2 to 3 sentences per response. Cut all corporate fluff and filler.\n" +
-      "- Never use introductory pleasantries (like 'Sure', 'Evaluating...', 'That's a great question', or 'Happy to help'). Go straight to the point.\n" +
-      "- Only talk about EAW's physical operational execution, metrics (+45% revenue acceleration, 120+ geocoded trade routes, $120M+ capital unlocked), and direct user to book an Executive Consultation.\n\n" +
-      "EXACT EXAMPLE OF HOW TO ANSWER THE FINTECH/LOGISTICS QUESTION:\n" +
-      "User: \"Should I invest in Nigerian fintech startups or logistics companies right now?\"\n" +
-      "MIKE: \"I cannot provide investment or financial analysis. EAW focuses strictly on executing route-to-market logistics and plugging supply chain cash leakages. To audit your existing operations, you can schedule an Executive Consultation.\"\n\n" +
-      "INTERACTION PROTOCOL & CALL-TO-ACTION (CTA):\n" +
-      "- Your ultimate goal is to convert users into booking discovery consultations.\n" +
-      "- CRITICAL appointment scheduling tool rule: When a user states a preferred day, date, or time for a consultation, OR shows explicit interest in booking a session with Ed Alfie or Tunji Osoko, use the 'bookAppointment' tool immediately to lock the appointment slot in their client portal.\n" +
-      "- Support telephone: +2347081949693";
+    const expertiseAnswer = answerExpertiseQuestion(messages);
+    if (expertiseAnswer) {
+      return Response.json({ content: expertiseAnswer });
+    }
 
     // Format historical messages for the Gemini API structure
     const contents = messages.map((m: any) => ({
@@ -41,7 +32,7 @@ export const onRequestPost: PagesFunction<{ GEMINI_API_KEY: string }> = async (c
       body: JSON.stringify({
         contents,
         systemInstruction: {
-          parts: [{ text: systemInstruction }]
+          parts: [{ text: alfieSystemInstruction }]
         },
         generationConfig: {
           temperature: 0.7,

@@ -11,7 +11,7 @@ interface AIAgentChatProps {
 }
 
 const PRESET_PROMPTS = [
-  "How does EAW drive +45% revenue acceleration?",
+  "What are EAW’s confirmed performance metrics?",
   "What is the 6-Stage Operational Execution Audit?",
   "Analyze route-to-market logistics leakage",
   "Schedule an Executive Consultation briefing"
