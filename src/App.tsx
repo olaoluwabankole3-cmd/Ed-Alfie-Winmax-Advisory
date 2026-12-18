@@ -828,14 +828,6 @@ export default function App() {
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left" id="operational-metrics-grid">
                     
-                    {/* Stat 1: Business Transformation */}
-                    <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
-                      <div>
-                        <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">Business Transformation</h3>
-                      </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Commercial and sales transformation to support sustainable revenue growth.</p>
-                    </div>
-
                     {expertiseMetrics.map(({ value, title, description }) => (
                       <div key={title} className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
                         <div>

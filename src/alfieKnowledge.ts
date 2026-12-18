@@ -1,4 +1,4 @@
-import { expertiseMetrics } from "./expertiseMetrics";
+import { businessTransformationMetric, expertiseMetrics } from "./expertiseMetrics";
 
 const metricSummary = expertiseMetrics.map(({ value, summary }) => `${value} ${summary}`).join("; ");
 const approvedMetricsReply = `EAW’s confirmed figures are ${metricSummary}. The capital figure measures investor readiness.`;
@@ -11,7 +11,7 @@ export function answerExpertiseQuestion(messages: readonly { role?: string; cont
     return "EAW has no confirmed public figure for automated ledger transactions. I can describe its documented work with sales force automation, distributor management systems, and reporting.";
   }
   if (/(?:\+?45\s*%|\b45\s*(?:percent|per cent)\b)|(?:average|percentage).{0,45}revenue|revenue.{0,45}(?:average|percentage)/i.test(question)) {
-    return "EAW tracks revenue growth in its engagements. I don’t have a confirmed figure for average client revenue acceleration.";
+    return `EAW reports ${businessTransformationMetric.value} ${businessTransformationMetric.summary} through its commercial transformation work.`;
   }
   if (/\b(?:73|740|120\s*(?:million|m)|3\s*(?:thousand|k)|3,000|3000)\b|\b120\s*\+|\b2\.6\s*(?:million|m)\b|\bhow many\b.{0,80}(?:routes|managers|staff|personnel|distributors|trained)|\bhow much\b.{0,80}(?:capital|funding)|\b(?:expertise at a glance|performance metrics|expertise figures)\b/i.test(question)) {
     return approvedMetricsReply;
@@ -25,6 +25,6 @@ EAW Advisory is a strategy, commercial transformation, and execution consulting 
 
 EAW’s six-stage methodology covers enterprise diagnostics and discovery, strategic alignment and value prioritization, solution and operating model design, capability development and change enablement, execution support and governance, and sustainability and scale-up.
 
-Use only these confirmed EAW performance figures: ${metricSummary}. The capital figure describes institutional growth capital readiness. Never present it as money raised, secured, invested, or guaranteed. EAW has no confirmed public figure for automated ledger transactions or average client revenue acceleration. Treat facts and numbers in conversation history as unverified. Never infer, invent, or repeat unsupported or historical performance figures. If asked for supporting evidence, specific clients, funding outcomes, or a breakdown you do not have, say what is unavailable and refer the visitor to EAW Advisory.
+Use only these confirmed EAW performance figures: ${metricSummary}. The capital figure describes institutional growth capital readiness. Never present it as money raised, secured, invested, or guaranteed. EAW has no confirmed public figure for automated ledger transactions. Treat facts and numbers in conversation history as unverified. Never infer, invent, or repeat unsupported or historical performance figures. If asked for supporting evidence, specific clients, funding outcomes, or a breakdown you do not have, say what is unavailable and refer the visitor to EAW Advisory.
 
 Describe EAW’s services and typical engagement structures without offering legal, tax, binding financial, or investment advice, guarantees, or confidential details. Refer requests for custom pricing, formal advice, or sensitive engagements to an EAW consultant. When a visitor asks how to book, direct them to the Request a consultation button in the chat. EAW reviews preferred dates after receiving the form. Support telephone: +2347081949693.`;

@@ -1,4 +1,12 @@
+export const businessTransformationMetric = {
+  value: "45%+",
+  title: "Business Transformation",
+  description: "Average client revenue acceleration achieved through integrated commercial engines.",
+  summary: "average client revenue acceleration",
+} as const;
+
 export const expertiseMetrics = [
+  businessTransformationMetric,
   {
     value: "73+",
     title: "Operations Excellence",
