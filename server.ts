@@ -1,9 +1,10 @@
+import { submitIntake } from "./src/server/intake";
 import { alfieSystemInstruction, answerExpertiseQuestion } from "./src/alfieKnowledge";
 
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import * as dotenv from "dotenv";
 
 dotenv.config();
@@ -23,67 +24,9 @@ const ai = new GoogleGenAI({
   }
 });
 
-// Form Intake Scheduler Endpoint adjusted to catch raw frontend properties
 app.post("/api/submit-form", async (req, res) => {
-  const {
-    contactName,
-    contactEmail,      // frontend prop name
-    contactCompany,    // frontend prop name
-    contactPhone,      // frontend prop name
-    contactRevenue,    // frontend prop name
-    contactChallenge,  // frontend prop name
-    selectedDate,      // frontend prop name
-    selectedTime,      // frontend prop name
-    contactMessage     // frontend prop name
-  } = req.body;
-
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: 'Website Intake <onboarding@resend.dev>', 
-        to: 'advisors@eawadvisory.com', // <-- UPDATE THIS TO YOUR EMAIL ADDRESS
-        subject: `🚨 New Briefing Scheduled: ${contactCompany || 'New Client Enterprise'}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; background-color: #ffffff; color: #333333;">
-            <h2 style="color: #b38f53; margin-bottom: 20px; border-bottom: 2px solid #b38f53; padding-bottom: 10px;">Briefing Intake Submission</h2>
-            
-            <table style="width: 100%; border-collapse: collapse;">
-              <tr><td style="padding: 6px 0; font-weight: bold; width: 40%;">Contact Name:</td><td>${contactName || 'N/A'}</td></tr>
-              <tr><td style="padding: 6px 0; font-weight: bold;">Corporate Work Email:</td><td>${contactEmail || 'N/A'}</td></tr>
-              <tr><td style="padding: 6px 0; font-weight: bold;">Enterprise Name:</td><td>${contactCompany || 'N/A'}</td></tr>
-              <tr><td style="padding: 6px 0; font-weight: bold;">Telephone Number:</td><td>${contactPhone || 'N/A'}</td></tr>
-              <tr><td style="padding: 6px 0; font-weight: bold;">Monthly Revenue Size:</td><td>${contactRevenue || 'N/A'}</td></tr>
-              <tr><td style="padding: 6px 0; font-weight: bold;">Main Operational Challenge:</td><td>${contactChallenge || 'N/A'}</td></tr>
-            </table>
-
-            <h3 style="color: #b38f53; margin-top: 25px; border-bottom: 1px solid #eee; padding-bottom: 5px;">Proposed Briefing Locks</h3>
-            <p><strong>Target Meeting Date:</strong> ${selectedDate || 'Not specified'}</p>
-            <p><strong>Preferred Hour Zone:</strong> ${selectedTime || 'Not specified'}</p>
-
-            <h3 style="color: #b38f53; margin-top: 25px; border-bottom: 1px solid #eee; padding-bottom: 5px;">Brief Strategic Goal</h3>
-            <div style="background-color: #f9f9f9; padding: 15px; border-left: 4px solid #b38f53; font-style: italic; border-radius: 4px;">
-              "${contactMessage || 'No strategy goal stated by user.'}"
-            </div>
-          </div>
-        `
-      }),
-    });
-
-    if (response.ok) {
-      res.status(200).json({ success: true, message: "Intake notification sent to your Outlook." });
-    } else {
-      const errData = await response.json();
-      res.status(500).json({ success: false, error: "Resend API rejected the transaction.", details: errData });
-    }
-  } catch (error: any) {
-    console.error("Outbound request crashed:", error);
-    res.status(500).json({ success: false, error: "Failed to connect to transmission node.", details: error.message });
-  }
+  const { status, body } = await submitIntake(req.body, process.env);
+  res.status(status).json(body);
 });
 
 // Advisory Chat / AI Strategy Assistant API Endpoint
@@ -99,26 +42,6 @@ app.post("/api/chat", async (req, res) => {
       return res.json({ content: expertiseAnswer });
     }
 
-    const bookAppointmentDeclaration = {
-      name: "bookAppointment",
-      description: "Book an advisory consultation or meeting slot with one of the partners.",
-      parameters: {
-        type: Type.OBJECT,
-        description: "Parameters to schedule a strategy meeting",
-        properties: {
-          dateTime: {
-            type: Type.STRING,
-            description: "A free-form description of the date and time (e.g. 'Monday morning at 10:00 AM' or 'May 28th, 2 PM')."
-          },
-          advisorName: {
-            type: Type.STRING,
-            description: "The name of the advisor (must be exactly one of: 'Ed Alfie (Senior Partner)', 'Tunji Osoko (Principal Advisor)'). Default if unstated is 'Ed Alfie (Senior Partner)'."
-          }
-        },
-        required: ["dateTime", "advisorName"]
-      }
-    };
-
     const contents = messages.map((m: any) => ({
       role: m.role === "assistant" ? "model" : m.role,
       parts: [{ text: m.content }]
@@ -129,24 +52,9 @@ app.post("/api/chat", async (req, res) => {
       contents,
       config: {
         systemInstruction: alfieSystemInstruction,
-        temperature: 0.7,
-        tools: [{ functionDeclarations: [bookAppointmentDeclaration] }]
+        temperature: 0.7
       }
     });
-
-    const functionCalls = response.functionCalls;
-    if (functionCalls && functionCalls.length > 0) {
-      const call = functionCalls[0];
-      const textVal = response.text || `Understood. I am initiating a database booking request to secure your strategy session with ${call.args.advisorName} on ${call.args.dateTime}.`;
-      res.json({
-        content: textVal,
-        functionCall: {
-          name: call.name,
-          args: call.args
-        }
-      });
-      return;
-    }
 
     res.json({ content: response.text });
   } catch (error: any) {

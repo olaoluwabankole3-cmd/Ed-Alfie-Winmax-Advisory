@@ -13,7 +13,7 @@ interface CareersSectionProps {
   setCareerSpecialty: (v: string) => void;
   careerSummary: string;
   setCareerSummary: (v: string) => void;
-  careerCode: string;
+  careerError: string;
   handleCareerSubmit: (e: React.FormEvent) => void;
   resetCareerForm: () => void;
 }
@@ -28,7 +28,7 @@ export default function CareersSection({
   setCareerSpecialty,
   careerSummary,
   setCareerSummary,
-  careerCode,
+  careerError,
   handleCareerSubmit,
   resetCareerForm,
 }: CareersSectionProps) {
@@ -140,6 +140,7 @@ export default function CareersSection({
                 />
               </div>
 
+              {careerError && <p role="alert" className="text-sm text-red-300">{careerError}</p>}
               <button 
                 type="submit"
                 disabled={careerStatus === "submitting"}
@@ -159,13 +160,10 @@ export default function CareersSection({
                 <CheckCircle size={24} />
               </div>
               <div className="space-y-2">
-                <h4 className="font-bold text-white text-lg font-serif">Application Transmitted</h4>
+                <h4 className="font-bold text-white text-lg font-serif">Application submitted</h4>
                 <p className="text-xs text-zinc-400 max-w-sm mx-auto font-sans leading-normal">
-                  Your executive profile has been safely routed to the Partners' office. A strategic assessment partner will review and contact you if there is an operational match.
+                  Your application was submitted to EAW Advisory. The team will contact you by email if they need more information.
                 </p>
-              </div>
-              <div className="bg-zinc-950 px-4 py-3 rounded-xl border border-zinc-900 text-xs font-mono text-zinc-350 w-fit mx-auto">
-                REFERENCE KEY: <span className="text-[#B08D57] font-bold">{careerCode}</span>
               </div>
               <button 
                 onClick={resetCareerForm}

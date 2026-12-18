@@ -171,6 +171,19 @@ const EXPERTS_DATA: Expert[] = [
   }
 ];
 
+async function sendIntake(fields: Record<string, string>) {
+  const fallback = "We couldn’t submit your form. Please try again or email advisors@eawadvisory.com.";
+  const response = await fetch("/api/submit-form", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(fields),
+  }).catch(() => { throw new Error(fallback); });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.success !== true) {
+    throw new Error(typeof data?.error === "string" ? data.error : fallback);
+  }
+}
+
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -226,7 +239,7 @@ export default function App() {
   const [careerSpecialty, setCareerSpecialty] = useState("Route-to-Market & Logistics");
   const [careerSummary, setCareerSummary] = useState("");
   const [careerStatus, setCareerStatus] = useState<"idle" | "submitting" | "success">("idle");
-  const [careerCode, setCareerCode] = useState("");
+  const [careerError, setCareerError] = useState("");
 
   // Contact Us & Direct Booking
   const [contactName, setContactName] = useState("");
@@ -237,9 +250,9 @@ export default function App() {
   const [contactChallenge, setContactChallenge] = useState("Route-to-Market Pipeline");
   const [contactMessage, setContactMessage] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("14:00 WAT");
+  const [selectedTime, setSelectedTime] = useState("14:00 WAT / GMT+1");
   const [bookingStatus, setBookingStatus] = useState<"idle" | "submitting" | "success">("idle");
-  const [bookingCode, setBookingCode] = useState("");
+  const [bookingError, setBookingError] = useState("");
 
   // Blog research states
   const [blogSearch, setBlogSearch] = useState("");
@@ -262,13 +275,13 @@ export default function App() {
       id: "rtm-slippages",
       title: "Plugging Trade-Route Slippages: A Practical Guide to RTM Auditing",
       slug: "plugging-trade-route-slippages",
-      summary: "Why consumer goods manufacturers in West Africa lose up to 12% of gross revenue to unmapped detours, unauthorized dual-handling, and physical cash collection delay.",
+      summary: "How unmapped detours, duplicate handling, and delayed cash collection can erode revenue for consumer goods manufacturers.",
       category: "Operations",
       author: "Route-to-Market Advisory Bench",
       date: "May 28, 2026",
       readTime: "7 min read",
       content: [
-        "In fast-growing frontier retail hubs, strategy is frequently divorced from the realities of the field route. Senior leadership structures high-level supply projections and signs retail distribution agreements, yet up to 12% of total transaction value dissipates between the loading warehouse and the localized merchant point.",
+        "In fast-growing frontier retail hubs, strategy is frequently divorced from the realities of the field route. Senior leadership structures high-level supply projections and signs retail distribution agreements, yet field execution gaps can erode transaction value between the warehouse and the retailer.",
         "This critical operational leakage occurs primarily in three areas: unmapped transport detours that waste fuel and driver hours, unauthorized double-handling at unmonitored transfer hubs, and the friction of collecting physical cash. In many instances, sales agents spend up to 40% of their day counting paper currency instead of onboarding new retail targets.",
         "To combat this execution deficit, EAW Advisory implements a three-part Route-to-Market (RTM) audit protocol:",
         "1. PRE-MAPPED TRADE GEOGRAPHY: We replace vague sales territories with fixed, digitally mapped corridors. Every driver and truck operates on scheduled geographic route brackets, minimizing unapproved detours.",
@@ -325,7 +338,7 @@ export default function App() {
       date: "April 12, 2026",
       readTime: "8 min read",
       content: [
-        "West African logistical networks are a primary source of enterprise failure. Companies are frequently subjected to double-digit fuel spikes, unexpected port custom delays, and systemic warehouse leakage. These factors can drain up to 35% of an operator's margin if not governed tightly.",
+        "West African logistical networks are a primary source of enterprise failure. Companies are frequently subjected to double-digit fuel spikes, unexpected port custom delays, and systemic warehouse leakage. These factors can put pressure on operating margins.",
         "EAW Advisory approaches supply chain not as an isolated transport cost, but as an integrated cash-flow process. To de-risk frontier operations, we recommend adopting a local decentralization model.",
         "Key tactics include:",
         "• TRANSIT CLUSTERING: Instead of relying on a single mega-warehouse, we divide distribution into decentralized regional transit clusters under strict custody rules. This insulates stock against transport roadblocks.",
@@ -540,77 +553,47 @@ export default function App() {
     return Math.max(1, Math.ceil(filteredPosts.length / itemsPerPage));
   }, [filteredPosts.length, itemsPerPage]);
 
-  // Handle Career form submission
-  const handleCareerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!careerName || !careerEmail || !careerSummary) {
-      alert("Please provide all required application details requested.");
-      return;
-    }
+  const handleCareerSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (careerStatus === "submitting") return;
+    setCareerError("");
     setCareerStatus("submitting");
-    setTimeout(() => {
-      const generatedCode = `EAW-CAR-${Math.floor(10000 + Math.random() * 90000)}`;
-      setCareerCode(generatedCode);
+
+    try {
+      await sendIntake({ kind: "career", careerName, careerEmail, careerSpecialty, careerSummary });
       setCareerStatus("success");
-    }, 1200);
+    } catch (error) {
+      setCareerError((error as Error).message);
+      setCareerStatus("idle");
+    }
   };
 
-  // Reset Career form
   const resetCareerForm = () => {
     setCareerName("");
     setCareerEmail("");
     setCareerSummary("");
     setCareerStatus("idle");
-    setCareerCode("");
+    setCareerError("");
   };
 
-  // Handle Contact & Booking submission
-const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!contactName || !contactEmail || !contactCompany) {
-      alert("Please enter your name, corporate email, and enterprise name to request a consultation.");
-      return;
-    }
-
+  const handleBookingSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (bookingStatus === "submitting") return;
+    setBookingError("");
     setBookingStatus("submitting");
 
     try {
-      const response = await fetch("/api/submit-form", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contactName,
-          contactEmail,
-          contactCompany,
-          contactPhone,
-          contactRevenue,
-          contactChallenge,
-          selectedDate,
-          selectedTime,
-          contactMessage,
-        }),
+      await sendIntake({
+        kind: "booking", contactName, contactEmail, contactCompany, contactPhone,
+        contactRevenue, contactChallenge, selectedDate, selectedTime, contactMessage,
       });
-
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        const generatedToken = `EAW-MEET-${Math.floor(10000 + Math.random() * 90000)}`;
-        setBookingCode(generatedToken);
-        setBookingStatus("success");
-      } else {
-        alert(`Submission failed: ${data.error || "Unknown server error"}`);
-        setBookingStatus("idle");
-      }
+      setBookingStatus("success");
     } catch (error) {
-      console.error("Network error submitting form:", error);
-      alert("Could not connect to the booking server. Please try again.");
+      setBookingError((error as Error).message);
       setBookingStatus("idle");
     }
   };
-  // Reset booking form
+
   const resetBookingForm = () => {
     setContactName("");
     setContactEmail("");
@@ -618,24 +601,15 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
     setContactCompany("");
     setContactMessage("");
     setSelectedDate("");
+    setSelectedTime("14:00 WAT / GMT+1");
     setBookingStatus("idle");
-    setBookingCode("");
+    setBookingError("");
   };
 
-  // Handle automated schedule requests via AI Advisor
-  const handleScheduleFromChat = (dateTime: string, advisorName: string) => {
+  const handleScheduleFromChat = () => {
+    setAiAgentOpen(false);
     navigate("/contact-us");
-    
-    // Auto-populate form
-    setContactMessage(``);
-    
-    // Highlight or scroll to section
-    setTimeout(() => {
-      const element = document.getElementById("contact-section");
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, 300);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Computed post for post reader
@@ -857,10 +831,9 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
                     {/* Stat 1: Business Transformation */}
                     <div className="bg-[#0b1c33]/30 backdrop-blur-md border border-zinc-800/60 p-6 rounded-lg flex flex-col justify-between hover:border-[#B08D57]/30 transition-all duration-300 group text-left break-words overflow-hidden w-full h-full min-h-[160px]">
                       <div>
-                        <span className="text-2xl font-serif text-[#B08D57] font-bold block mb-1 group-hover:scale-[1.03] transition-transform origin-left">+45%</span>
                         <h3 className="text-xs font-bold text-zinc-200 tracking-tight font-sans">Business Transformation</h3>
                       </div>
-                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Average client revenue acceleration achieved through integrated commercial engines.</p>
+                      <p className="text-[10px] text-zinc-500 font-sans mt-3 leading-snug">Commercial and sales transformation to support sustainable revenue growth.</p>
                     </div>
 
                     {expertiseMetrics.map(({ value, title, description }) => (
@@ -1253,7 +1226,7 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
                 setCareerSpecialty={setCareerSpecialty}
                 careerSummary={careerSummary}
                 setCareerSummary={setCareerSummary}
-                careerCode={careerCode}
+                careerError={careerError}
                 handleCareerSubmit={handleCareerSubmit}
                 resetCareerForm={resetCareerForm}
               />
@@ -1303,7 +1276,7 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
                 contactMessage={contactMessage}
                 setContactMessage={setContactMessage}
                 bookingStatus={bookingStatus}
-                bookingCode={bookingCode}
+                bookingError={bookingError}
                 handleBookingSubmit={handleBookingSubmit}
                 resetBookingForm={resetBookingForm}
               />
@@ -1639,7 +1612,7 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
               <Logo size="sm" />
             </div>
             <p className="max-w-sm text-zinc-500 text-[11px] leading-relaxed">
-              Leading Route-to-Market strategic developers and bookkeeping system specialists ensuring operational transparency and zero working capital shrinkage in frontier emerging environments.
+              EAW Advisory helps organizations strengthen distribution, financial controls, and execution.
             </p>
             {/* Social Media Row */}
             <div className="flex items-center gap-3 pt-1">
@@ -1666,7 +1639,7 @@ const handleBookingSubmit = async (e: React.FormEvent) => {
           <div className="md:col-span-4 space-y-2.5">
             <span className="text-[10px] font-mono uppercase text-white font-bold block tracking-wider">Strategic Sprints</span>
             <p className="text-zinc-600 text-[11px] leading-relaxed">
-              We operate exclusively in high-discipline frameworks. Secure connections are classified in compliance with ISO 27001 parameters and GDPR operational standards.
+              Explore EAW’s approach to strategy, systems, and execution.
             </p>
             <span className="text-[10px] font-mono block text-zinc-600">
               © 2026 EAW ADVISORY. ALL PARTNERS RESERVED.

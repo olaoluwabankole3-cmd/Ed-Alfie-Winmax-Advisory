@@ -1,6 +1,6 @@
 import { alfieSystemInstruction, answerExpertiseQuestion } from "../../src/alfieKnowledge";
 
-export const onRequestPost: PagesFunction<{ GEMINI_API_KEY: string }> = async (context) => {
+export async function onRequestPost(context: { request: Request; env: { GEMINI_API_KEY: string } }) {
   try {
     const { messages } = await context.request.json() as any;
     if (!messages || !Array.isArray(messages)) {
@@ -62,4 +62,4 @@ export const onRequestPost: PagesFunction<{ GEMINI_API_KEY: string }> = async (c
       headers: { 'Content-Type': 'application/json' }
     });
   }
-};
+}

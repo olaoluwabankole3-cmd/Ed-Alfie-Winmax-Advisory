@@ -7,14 +7,13 @@ interface AIAgentChatProps {
   isOpen: boolean;
   onClose: () => void;
   onOpen: () => void;
-  onScheduleFromChat: (dateTime: string, advisorName: string) => void;
+  onScheduleFromChat: () => void;
 }
 
 const PRESET_PROMPTS = [
   "What are EAW’s confirmed performance metrics?",
   "What is the 6-Stage Operational Execution Audit?",
-  "Analyze route-to-market logistics leakage",
-  "Schedule an Executive Consultation briefing"
+  "Analyze route-to-market logistics leakage"
 ];
 
 function formatAssistantMessage(text: string) {
@@ -107,40 +106,18 @@ export default function AIAgentChat({
         throw new Error("Connectivity error.");
       }
 
-     const data = await response.json();
-
-const assistantMessage: Message = {
-  role: "assistant",
-  content: data.content || ""
-};
-
-// 1. If it responded with a raw tool string, hide it from the user and offer a clean message instead
-if (assistantMessage.content.includes("bookAppointment")) {
-  assistantMessage.content = "Opening the Briefing Intake Scheduler for you right now...";
-}
-
-setMessages((prev) => [...prev, assistantMessage]);
-
-// 2. Comprehensive Redirection Scanner (Catches both words and raw tools)
-const textResponse = (data.content || "").toLowerCase();
-if (
-  textResponse.includes("bookappointment") || 
-  textResponse.includes("schedule") || 
-  textResponse.includes("consultation") || 
-  textResponse.includes("briefing")
-) {
-  setTimeout(() => {
-    // This safely fires the scroll/redirect layout built in App.tsx
-    onScheduleFromChat("Next available", "Ed Alfie (Senior Partner)");
-  }, 1200);
-}
+      const data = await response.json();
+      if (typeof data.content !== "string" || !data.content.trim()) {
+        throw new Error("No answer received.");
+      }
+      setMessages((previous) => [...previous, { role: "assistant", content: data.content }]);
     } catch (err: any) {
       console.error(err);
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "Interface latency detected. Please route directly to the scheduling framework below, or contact the office at +2347081949693."
+          content: "ALFIE couldn’t answer right now. Try again or contact EAW Advisory at +2347081949693."
         }
       ]);
     } finally {
@@ -319,7 +296,9 @@ if (
                 </button>
               </div>
               <div className="flex items-center justify-between px-0.5 pt-2 text-[8.5px] text-zinc-600 font-sans tracking-wide">
-                <span>EAW Verification Secure</span>
+                <button type="button" onClick={onScheduleFromChat} className="text-zinc-400 hover:text-[#B08D57]">
+                  Request a consultation
+                </button>
                 <div className="flex items-center gap-1">
                   <span>Enter to Send</span>
                   <CornerDownLeft size={8} />

@@ -23,7 +23,7 @@ interface BookingSectionProps {
   contactMessage: string;
   setContactMessage: (v: string) => void;
   bookingStatus: "idle" | "submitting" | "success";
-  bookingCode: string;
+  bookingError: string;
   handleBookingSubmit: (e: React.FormEvent) => void;
   resetBookingForm: () => void;
 }
@@ -48,7 +48,7 @@ export default function BookingSection({
   contactMessage,
   setContactMessage,
   bookingStatus,
-  bookingCode,
+  bookingError,
   handleBookingSubmit,
   resetBookingForm,
 }: BookingSectionProps) {
@@ -68,7 +68,7 @@ export default function BookingSection({
           </div>
 
           <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed font-sans font-normal">
-            Request an on-site audit or book a structured briefing session with our advisory bench. We don't deploy generic questionnaires—simply state your corporate size and core bottleneck.
+            Request an on-site audit or an advisory briefing. Tell us about your organization and the challenge you want to address.
           </p>
 
           {/* FT-Style direct channels segmented by thin lines */}
@@ -204,12 +204,12 @@ export default function BookingSection({
               {/* Sub-card of schedules */}
               <div className="p-4 bg-zinc-950/40 border border-zinc-900 rounded-2xl space-y-3">
                 <span className="text-[8px] font-mono text-[#B08D57] tracking-widest block uppercase font-bold">
-                  PROPOSE BRIEFING LOCKS (OPTIONAL)
+                  PREFERRED DATE AND TIME (OPTIONAL)
                 </span>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[9px] font-mono text-zinc-550 block">Target Meeting Date</label>
+                    <label className="text-[9px] font-mono text-zinc-550 block">Preferred date</label>
                     <input 
                       type="date"
                       value={selectedDate}
@@ -219,7 +219,7 @@ export default function BookingSection({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[9px] font-mono text-zinc-550 block font-normal">Preferred Hour Zone</label>
+                    <label className="text-[9px] font-mono text-zinc-550 block font-normal">Preferred time</label>
                     <select 
                       value={selectedTime}
                       onChange={(e) => setSelectedTime(e.target.value)}
@@ -245,12 +245,13 @@ export default function BookingSection({
                 />
               </div>
 
+              {bookingError && <p role="alert" className="text-sm text-red-300">{bookingError}</p>}
               <button 
                 type="submit"
                 disabled={bookingStatus === "submitting"}
                 className="w-full bg-[#B08D57] hover:bg-[#8C6A35] text-white text-xs font-bold uppercase tracking-widest py-4 rounded-xl text-center cursor-pointer transition-all disabled:opacity-50"
               >
-                {bookingStatus === "submitting" ? "Transmitting Operational Briefing..." : "Submit Intake & Secure Session"}
+                {bookingStatus === "submitting" ? "Transmitting Operational Briefing..." : "Request a consultation"}
               </button>
             </form>
           ) : (
@@ -264,13 +265,10 @@ export default function BookingSection({
                 <CheckCircle size={24} />
               </div>
               <div className="space-y-1">
-                <h4 className="font-bold text-white text-lg font-serif">Intake Secured</h4>
+                <h4 className="font-bold text-white text-lg font-serif">Consultation request submitted</h4>
                 <p className="text-xs text-zinc-400 max-w-sm mx-auto font-sans leading-normal">
-                  Your enterprise briefing payload has been securely routed. {selectedDate ? `Our Strategic Planning Desk has reserved ${selectedDate} at ${selectedTime}.` : "We will follow up via email immediately."}
+                  EAW Advisory will follow up by email to confirm availability.
                 </p>
-              </div>
-              <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-900 text-xs font-mono text-zinc-350 w-fit mx-auto">
-                STRATEGY TOKEN: <span className="text-[#B08D57] font-bold">{bookingCode}</span>
               </div>
               <button 
                 onClick={resetBookingForm}
